@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Uhrzeit an einem Ort – Weltzeituhr</title>
-<meta name="description" content="Aktuelle Ortszeit, Datum und Zeitverschiebung für jede Stadt weltweit berechnen.">
+<title>Local Time Lookup – World Clock</title>
+<meta name="description" content="Check the current local time, date, and time difference for any city worldwide.">
 <meta name="theme-color" content="#f6f6f4" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#161616" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🕒</text></svg>">
@@ -104,22 +104,22 @@
 </head>
 <body>
 <main>
-  <h1>Uhrzeit an einem Ort</h1>
+  <h1>Local Time Lookup</h1>
 
   <section class="card">
-    <p class="label">Deine Zeit (laut Gerät)</p>
+    <p class="label">Your Time (Device Clock)</p>
     <div class="time" id="local-time">--:--:--</div>
     <div class="meta" id="local-meta"></div>
   </section>
 
   <form id="form" autocomplete="off">
-    <label>Stadt
-      <input id="city" name="city" required placeholder="z. B. Tokio">
+    <label>City
+      <input id="city" name="city" required placeholder="e.g., Tokyo">
     </label>
-    <label>Land
-      <input id="country" name="country" placeholder="z. B. Japan (optional, hilft bei gleichnamigen Städten)">
+    <label>Country
+      <input id="country" name="country" placeholder="e.g., Japan (optional, helps with duplicate city names)">
     </label>
-    <button type="submit" id="submit">Uhrzeit anzeigen</button>
+    <button type="submit" id="submit">Show Time</button>
   </form>
   <div id="status" role="status" aria-live="polite"></div>
 
@@ -129,13 +129,13 @@
     <div class="meta" id="remote-date"></div>
     <div class="meta" id="remote-meta"></div>
     <div class="alts" id="alts" hidden>
-      <p>Andere Treffer:</p>
+      <p>Other matches:</p>
       <div id="alts-list"></div>
     </div>
   </section>
 
   <footer>
-    Lokale Zeit basierend auf deiner Systemuhr. Zeitzonendaten über Open-Meteo Geocoding.
+    Local time is read directly from your device. Time zone data provided by Open-Meteo Geocoding.
   </footer>
 </main>
 
@@ -147,19 +147,19 @@
   var $ = function (id) { return document.getElementById(id); };
 
   function fmtTime(tz, d) {
-    return new Intl.DateTimeFormat('de-DE', {
+    return new Intl.DateTimeFormat('en-GB', {
       timeZone: tz, hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23'
     }).format(d);
   }
 
   function fmtDate(tz, d) {
-    return new Intl.DateTimeFormat('de-DE', {
+    return new Intl.DateTimeFormat('en-US', {
       timeZone: tz, weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
     }).format(d);
   }
 
   function gmtLabel(tz, d) {
-    var parts = new Intl.DateTimeFormat('de-DE', { timeZone: tz, timeZoneName: 'shortOffset' }).formatToParts(d);
+    var parts = new Intl.DateTimeFormat('en-US', { timeZone: tz, timeZoneName: 'shortOffset' }).formatToParts(d);
     for (var i = 0; i < parts.length; i++) {
       if (parts[i].type === 'timeZoneName') return parts[i].value;
     }
@@ -178,11 +178,11 @@
 
   function diffText(tz, d) {
     var diff = offsetMin(tz, d) - offsetMin(localTz, d);
-    if (diff === 0) return 'Gleiche Uhrzeit wie bei dir';
+    if (diff === 0) return 'Same time as your location';
     var abs = Math.abs(diff);
     var h = Math.floor(abs / 60), m = abs % 60;
-    var txt = h + ' Std.' + (m ? ' ' + m + ' Min.' : '');
-    return txt + (diff > 0 ? ' später' : ' früher') + ' als bei dir';
+    var txt = h + ' hr' + (h !== 1 ? 's' : '') + (m ? ' ' + m + ' min' : '');
+    return txt + (diff > 0 ? ' ahead of' : ' behind') + ' your time';
   }
 
   function render() {
@@ -202,7 +202,7 @@
 
   function countryNames(r) {
     var names = [r.country, r.country_code];
-    ['de', 'en'].forEach(function (lang) {
+    ['en', 'de'].forEach(function (lang) {
       try {
         var n = new Intl.DisplayNames([lang], { type: 'region' }).of(r.country_code);
         if (n) names.push(n);
@@ -218,12 +218,13 @@
   }
 
   var ALIASES = {
-    'tokio': 'tokyo', 'peking': 'shanghai', 'beijing': 'shanghai', 'neu delhi': 'kolkata',
-    'delhi': 'kolkata', 'mumbai': 'kolkata', 'bombay': 'kolkata', 'moskau': 'moscow',
-    'wien': 'vienna', 'prag': 'prague', 'rom': 'rome', 'kairo': 'cairo', 'athen': 'athens',
-    'lissabon': 'lisbon', 'kopenhagen': 'copenhagen', 'warschau': 'warsaw',
-    'bruessel': 'brussels', 'brussel': 'brussels', 'singapur': 'singapore',
-    'kiew': 'kyiv', 'kiev': 'kyiv'
+    'peking': 'shanghai', 'beijing': 'shanghai', 'new delhi': 'kolkata',
+    'delhi': 'kolkata', 'mumbai': 'kolkata', 'bombay': 'kolkata',
+    'kiev': 'kyiv', 'saint petersburg': 'moscow', 'st petersburg': 'moscow',
+    'san francisco': 'los angeles', 'washington': 'new york', 'washington dc': 'new york',
+    'boston': 'new york', 'miami': 'new york', 'seattle': 'los angeles',
+    'munich': 'berlin', 'frankfurt': 'berlin', 'hamburg': 'berlin',
+    'milan': 'rome', 'barcelona': 'madrid', 'osaka': 'tokyo'
   };
 
   function getTimeZoneList() {
@@ -248,7 +249,7 @@
     if (!q) return codes;
     var A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
     var dn = [];
-    ['de', 'en'].forEach(function (l) {
+    ['en', 'de'].forEach(function (l) {
       try { dn.push(new Intl.DisplayNames([l], { type: 'region' })); } catch (e) {}
     });
     for (var i = 0; i < 26; i++) {
@@ -341,10 +342,10 @@
 
     var btn = $('submit');
     btn.disabled = true;
-    setStatus('Suche …');
+    setStatus('Searching…');
 
     var url = 'https://geocoding-api.open-meteo.com/v1/search?name=' +
-      encodeURIComponent(city) + '&count=20&language=de&format=json';
+      encodeURIComponent(city) + '&count=20&language=en&format=json';
 
     var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
     var timer = setTimeout(function () { if (controller) controller.abort(); }, 8000);
@@ -362,8 +363,8 @@
           $('result').hidden = true;
           current = null;
           setStatus(results.length && country
-            ? 'Keine Stadt „' + city + '“ in „' + country + '“ gefunden. Prüfe die Schreibweise des Landes.'
-            : 'Keine Stadt „' + city + '“ gefunden.', true);
+            ? 'No city named "' + city + '" found in "' + country + '". Please check the country spelling.'
+            : 'No city named "' + city + '" found.', true);
           return;
         }
         setStatus('');
@@ -372,16 +373,16 @@
       })
       .catch(function (err) {
         clearTimeout(timer);
-        var reason = err && err.name === 'AbortError' ? 'Zeitüberschreitung' : 'Verbindungsfehler';
+        var reason = err && err.name === 'AbortError' ? 'request timed out' : 'connection error';
         var offline = offlineSearch(city, country);
         if (offline.length) {
-          setStatus('Offline-Modus (' + reason + '): Treffer aus der lokalen Zeitzonenliste.', false);
+          setStatus('Offline mode (' + reason + '): Showing match from local browser time zone list.', false);
           show(offline[0]);
           showAlternatives(offline, offline[0]);
         } else {
           $('result').hidden = true;
           current = null;
-          setStatus('Suche fehlgeschlagen (' + reason + '). Bitte prüfe deine Internetverbindung.', true);
+          setStatus('Search failed (' + reason + '). Please check your internet connection.', true);
         }
       })
       .then(function () { btn.disabled = false; });
